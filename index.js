@@ -2,12 +2,28 @@
 import { Server } from "socket.io";
 import http from "http";
 import express from "express";
+import cors from "cors";
 
 const app = express();
 const server = http.createServer(app);
+
+// Allow REST/API CORS (if you add routes now or later)
+app.use(
+  cors({
+    origin: "https://watch-together-hc8i.vercel.app",
+    methods: ["GET", "POST"],
+    credentials: true,
+  })
+);
+
+// Lightweight health endpoint (useful on Render)
+app.get("/", (_req, res) => res.send("OK"));
+
 const io = new Server(server, {
   cors: {
-    origin: "*", // adjust for security
+    origin: "https://watch-together-hc8i.vercel.app",
+    methods: ["GET", "POST"],
+    credentials: true,
   },
 });
 
@@ -107,6 +123,7 @@ io.on("connection", (socket) => {
   });
 });
 
-server.listen(4000, () => {
-  console.log("Socket.io server running on port 4000");
+const PORT = process.env.PORT || 4000;
+server.listen(PORT, () => {
+  console.log(`Socket.io server running on port ${PORT}`);
 });
